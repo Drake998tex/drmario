@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Dr. Mario</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #wrapper {
+      position: absolute;
+      width: 640px;
+      height: 384px;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+    }
+
+    #bg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 640px;
+      height: 384px;
+    }
+
+    #gameCanvas {
+      position: absolute;
+      top: 92px;
+      left: 268px;
+      image-rendering: pixelated;
+    }
+
+    #nextCanvas {
+      position: absolute;
+      top: 176px;
+      left: 486px;
+      width: 48px;
+      height: 24px;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 4;
+      display: none;
+    }
+
+    #lupaScene {
+      position: absolute;
+      left: 31px;
+      top: 196px;
+      width: 178px;
+      height: 178px;
+      border-radius: 50%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .lupaVirus {
+      position: absolute;
+      width: 62px;
+      height: 46px;
+      image-rendering: pixelated;
+      transform-origin: center bottom;
+      will-change: left, top, transform;
+    }
+
+    #lupaYellow {
+      animation: germOrbit 5.8s linear infinite;
+    }
+
+    #lupaBlue {
+      animation: germOrbit 5.8s linear infinite;
+      animation-delay: -1.93s;
+    }
+
+    #lupaBrown {
+      animation: germOrbit 5.8s linear infinite;
+      animation-delay: -3.86s;
+    }
+
+    #throwPillCanvas {
+      position: absolute;
+      left: 590px;
+      top: 130px;
+      width: 32px;
+      height: 16px;
+      image-rendering: pixelated;
+      pointer-events: none;
+      transform-origin: 16px 8px;
+      z-index: 4;
+    }
+
+    #doctorStage {
+      position: absolute;
+      left: 469px;
+      top: 39px;
+      width: 130px;
+      height: 128px;
+      background: #000;
+      border: 3px solid #8b4147;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+      image-rendering: pixelated;
+      animation: doctorBob 780ms steps(2, end) infinite;
+    }
+
+    .doctorPose {
+      position: absolute;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    #doctorPoseIdle {
+      left: 19px;
+      top: 9px;
+      width: 100px;
+      height: 116px;
+    }
+
+    #doctorPoseGameOver {
+      left: -10px;
+      top: -13px;
+      width: 150px;
+      height: 149px;
+      opacity: 0;
+      z-index: 2;
+    }
+
+    #doctorStage.is-game-over #doctorPoseIdle,
+    #doctorStage.is-game-over #doctorHandLayer {
+      opacity: 0;
+    }
+
+    #doctorStage.is-game-over #doctorPoseGameOver {
+      opacity: 1;
+    }
+
+    #doctorHandLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .doctorHandPiece {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    @keyframes doctorBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1px); }
+    }
+
+    @keyframes germOrbit {
+      0%, 100% { left: 58px; top: 24px; transform: translateY(-2px); }
+      12.5% { left: 92px; top: 36px; transform: translateY(0); }
+      25% { left: 106px; top: 66px; transform: translateY(-2px); }
+      37.5% { left: 92px; top: 96px; transform: translateY(0); }
+      50% { left: 58px; top: 108px; transform: translateY(-2px); }
+      62.5% { left: 24px; top: 96px; transform: translateY(0); }
+      75% { left: 10px; top: 66px; transform: translateY(-2px); }
+      87.5% { left: 24px; top: 36px; transform: translateY(0); }
+    }
+
+    #scoreBoard {
+      position: absolute;
+      top: 80px;
+      left: 83px;
+    }
+
+    .digitRow {
+      display: flex;
+      width: 84px;
+      height: 14px;
+      margin-bottom: 34px;
+      background: #000;
+    }
+
+    .digit {
+      display: inline-block;
+      width: 12px; height: 14px;
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+
+    #virusDisplay {
+      position: absolute;
+      bottom: 35px;
+      right: 51px;
+      display: flex;
+      width: 24px;
+      height: 14px;
+      background: #000;
+    }
+
+    #levelDisplay {
+      position: absolute;
+      top: 244px;
+      right: 51px;
+      display: flex;
+      width: 24px;
+      height: 14px;
+      background: #000;
+    }
+
+    .virusDigit {
+      display: inline-block;
+      width: 12px; height: 14px;
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+
+    #gameOverScreen {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 10;
+    }
+
+    #stageScreen {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 10;
+    }
+
+    #gameOverScreen img,
+    #stageScreen img {
+      image-rendering: pixelated;
+    }
+
+    #pauseScreen {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 11;
+      padding: 8px 14px;
+      border: 3px solid #f7ef44;
+      background: #050505;
+      color: #f7ef44;
+      font: 700 18px/1 monospace;
+      letter-spacing: 0;
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body>
+  <div id="wrapper">
+    <img id="bg" src="./img/pf.png" alt="">
+
+    <div id="scoreBoard">
+      <div class="digitRow" id="topDisplay"></div>
+      <div class="digitRow" id="scoreDisplay"></div>
+    </div>
+
+    <div id="virusDisplay"></div>
+    <div id="levelDisplay"></div>
+    <div id="lupaScene" aria-hidden="true">
+      <img class="lupaVirus" id="lupaYellow" alt="">
+      <img class="lupaVirus" id="lupaBlue" alt="">
+      <img class="lupaVirus" id="lupaBrown" alt="">
+    </div>
+    <div id="doctorStage" aria-hidden="true">
+      <img class="doctorPose" id="doctorPoseIdle" src="./img/doctor/idle_1.png" alt="">
+      <img class="doctorPose" id="doctorPoseGameOver" src="./img/doctor/idle_2.png" alt="">
+      <div id="doctorHandLayer"></div>
+    </div>
+    <canvas id="throwPillCanvas" width="32" height="16"></canvas>
+    <canvas id="nextCanvas" width="48" height="24"></canvas>
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="gameOverScreen">
+      <img src="./img/go.png" alt="GAME OVER">
+    </div>
+    <div id="stageScreen">
+      <img src="./img/sc.png" alt="STAGE COMPLETED">
+    </div>
+    <div id="pauseScreen">PAUSE</div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+  <script>
+    function scaleWrapper() {
+      const wrapper = document.getElementById('wrapper');
+      const scaleX = window.innerWidth / 640;
+      const scaleY = window.innerHeight / 384;
+      const scale = Math.min(scaleX, scaleY);
+      const offsetX = (window.innerWidth - 640 * scale) / 2;
+      const offsetY = (window.innerHeight - 384 * scale) / 2;
+      wrapper.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+    }
+    scaleWrapper();
+    window.addEventListener('resize', scaleWrapper);
+  </script>
+</body>
+</html>
